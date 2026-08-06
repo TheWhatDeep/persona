@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -107,7 +107,7 @@
         },
         "belowGate": {
           "mode": "lie",
-          "ref": "no_family"
+          "ref": "does_not_exist"
         },
         "onReveal": {
           "emotions": {
@@ -188,7 +188,8 @@
       },
       "effects": [
         {
-          "type": "delete_save_file"
+          "type": "environment.flag",
+          "flag": "door_barred"
         }
       ],
       "cost": null,
@@ -240,7 +241,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_EFFECT_UNKNOWN",
-    "note": "Effect types come from a fixed vocabulary (§10.3)."
+    "expect": "E_REF_DANGLING",
+    "note": "secrets[].belowGate.ref must resolve into sheet.lies[].id (12.1)."
   }
 }

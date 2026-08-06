@@ -15,7 +15,7 @@ const { CODES, WARNINGS } = require(path.join(__dirname, "..", "src", "errors.js
 const t = createSuite("reference validator");
 
 const FIX = path.join(__dirname, "..", "fixtures");
-const valid = JSON.parse(fs.readFileSync(path.join(FIX, "valid", "maren.persona.json"), "utf8"));
+const valid = JSON.parse(fs.readFileSync(path.join(FIX, "valid", "maren.pfile"), "utf8"));
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function codesOf(res) { return res.findings.map((f) => f.code); }
@@ -27,9 +27,11 @@ function codesOf(res) { return res.findings.map((f) => f.code); }
   t.eq("v2 no errors", res.errors.length, 0);
   // The second taboo has no `restrict`, so it must warn (§6.1).
   t.ok("v3 advisory-only taboo warns", codesOf(res).indexOf(WARNINGS.TABOO_ADVISORY_ONLY) !== -1);
-  // The bare "persona/1" discriminator must warn per R6.
-  t.ok("v4 bare format warns", codesOf(res).indexOf(WARNINGS.FORMAT_UNNAMESPACED) !== -1);
-  t.ok("v5 warnings do not block validity", res.ok && res.warnings.length >= 2);
+  // R6 finalized: the canonical fixture carries the namespaced discriminator,
+  // so it must NOT raise the un-namespaced warning.
+  t.ok("v4 canonical fixture is namespaced", codesOf(res).indexOf(WARNINGS.FORMAT_UNNAMESPACED) === -1);
+  t.eq("v4b canonical fixture format", valid.format, "twd.persona/1");
+  t.ok("v5 warnings do not block validity", res.ok && res.warnings.length >= 1);
 }
 
 /* -------------------- every invalid fixture ------------------------------ */
@@ -166,6 +168,31 @@ manifest.forEach((entry, i) => {
   d.sheet.secrets.push(clone(d.sheet.secrets[0]));
   const res = validate(d, { trust: "local-authored" });
   t.ok("dup2 duplicate secret id rejected", !res.ok);
+}
+
+/* -------------------- the README example must stay true ------------------ */
+// The public README documents a .pfile inline. If the schema and the docs ever
+// drift apart, a developer copying that block gets a file the engine rejects —
+// so the documented example is a test subject, not decoration.
+{
+  const md = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
+  const block = /```JSON\s*([\s\S]*?)```/i.exec(md);
+  t.ok("rd1 README contains a JSON example block", !!block);
+  if (block) {
+    let doc = null;
+    let parseErr = null;
+    try { doc = JSON.parse(block[1]); } catch (e) { parseErr = e; }
+    t.ok("rd2 README example parses as JSON", !!doc, parseErr && parseErr.message);
+    if (doc) {
+      const res = validate(doc, { trust: "local-authored" });
+      t.ok(
+        "rd3 README example validates against the real validator",
+        res.ok,
+        res.errors.map((e) => e.code + "@" + e.pointer).join(", ")
+      );
+      t.eq("rd4 README example uses the finalized discriminator", doc.format, "twd.persona/1");
+    }
+  }
 }
 
 t.done();

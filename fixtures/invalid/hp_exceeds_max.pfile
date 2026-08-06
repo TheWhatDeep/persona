@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -129,7 +129,7 @@
       "cha": 9
     },
     "hp": {
-      "current": -5,
+      "current": 999,
       "max": 22,
       "temp": 0
     },
@@ -242,6 +242,6 @@
   },
   "x-fixture": {
     "expect": "E_HP_BOUNDS",
-    "note": "hp.current must be >= 0; 0 is downed (R4)."
+    "note": "hp.current may not exceed hp.max."
   }
 }

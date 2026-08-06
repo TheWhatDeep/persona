@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -107,7 +107,7 @@
         },
         "belowGate": {
           "mode": "lie",
-          "ref": "does_not_exist"
+          "ref": "no_family"
         },
         "onReveal": {
           "emotions": {
@@ -162,7 +162,7 @@
         "max": 1
       },
       "toHit": "str",
-      "damage": "1d6+STR",
+      "damage": "99d6",
       "tags": [
         "aggressive"
       ],
@@ -241,7 +241,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_REF_DANGLING",
-    "note": "secrets[].belowGate.ref must resolve into sheet.lies[].id (§12.1)."
+    "expect": "E_DICE_INVALID",
+    "note": "Dice count is bounded 1..20 (12.1)."
   }
 }

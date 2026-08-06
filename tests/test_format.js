@@ -32,12 +32,21 @@ t.ok("v4 rejects leading zeros", fmt.parseSemver("01.0.0") === null);
 t.eq("v5 parses components", (() => { const s = fmt.parseSemver("2.13.7"); return [s.major, s.minor, s.patch]; })(), [2, 13, 7]);
 
 // --- format ---------------------------------------------------------------
-t.ok("f1 namespaced format accepted", checkFormat("com.example.persona/1").f.ok);
-t.ok("f2 namespaced format has no warnings", checkFormat("com.example.persona/1").f.warnings.length === 0);
+t.ok("f1 this build's namespace accepted", checkFormat("twd.persona/1").f.ok);
+t.ok("f1b canonical form has no warnings", checkFormat("twd.persona/1").f.warnings.length === 0);
+t.eq("f1c currentFormat is the finalized discriminator", fmt.currentFormat(), "twd.persona/1");
+t.eq("f1d extension is decoupled from the discriminator", fmt.FILE_EXTENSION, ".pfile");
 
+// A foreign namespace still parses (other authors may ship their own), but is
+// flagged so a host notices it is not this build's own lineage.
+const foreign = checkFormat("com.example.persona/1");
+t.ok("f2 foreign namespace parses", foreign.f.ok);
+t.ok("f2b foreign namespace warns", codes(foreign.f).indexOf(WARNINGS.FORMAT_UNNAMESPACED) !== -1);
+
+// R6 is finalized: the bare, un-namespaced form is now INVALID.
 const bare = checkFormat("persona/1");
-t.ok("f3 bare format accepted pre-release", bare.f.ok);
-t.ok("f4 bare format warns W_FORMAT_UNNAMESPACED", codes(bare.f).indexOf(WARNINGS.FORMAT_UNNAMESPACED) !== -1);
+t.ok("f3 bare un-namespaced format rejected (R6 finalized)", !bare.f.ok);
+t.ok("f4 bare format emits E_FORMAT_INVALID", codes(bare.f).indexOf(CODES.FORMAT_INVALID) !== -1);
 
 // I3: unknown major fails CLOSED
 const majorBad = checkFormat("persona/9");

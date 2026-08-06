@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -154,7 +154,7 @@
   },
   "repertoire": [
     {
-      "id": "yield",
+      "id": "staff_strike",
       "kind": "attack",
       "targeting": {
         "kind": "entity",
@@ -222,6 +222,21 @@
         "utility"
       ],
       "useWhen": "darkness; a traveler on the road"
+    },
+    {
+      "id": "staff_strike",
+      "kind": "attack",
+      "targeting": {
+        "kind": "entity",
+        "min": 1,
+        "max": 1
+      },
+      "toHit": "str",
+      "damage": "1d6+STR",
+      "tags": [
+        "aggressive"
+      ],
+      "useWhen": "cornered, or the chapel is threatened"
     }
   ],
   "mind": {
@@ -242,6 +257,6 @@
   },
   "x-fixture": {
     "expect": "E_ID_DUPLICATE",
-    "note": "CoreIntents are non-authorable (§9.1)."
+    "note": "Duplicate repertoire ids are rejected."
   }
 }

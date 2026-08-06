@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -8,7 +8,7 @@
     "license": "see docs/characters/caretaker_bible.md"
   },
   "identity": {
-    "characterId": "urn:persona:thewhatdeep:maren",
+    "characterId": "maren",
     "instanceId": null
   },
   "requires": {
@@ -117,7 +117,7 @@
         }
       }
     ],
-    "disclosure": "everything-always"
+    "disclosure": "hybrid"
   },
   "body": {
     "abilities": {
@@ -241,7 +241,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_DISCLOSURE_INVALID",
-    "note": "Disclosure modes are fixed (§6.3)."
+    "expect": "E_CHARACTER_ID_INVALID",
+    "note": "characterId must be a URN (5.1)."
   }
 }

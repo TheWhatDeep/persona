@@ -13,30 +13,37 @@
    only compatibility axis checked here; minors/patches are informational.
 
    ---------------------------------------------------------------------------
-   R6 STATUS — FOUNDER DECISION PENDING
+   R6 STATUS — FINALIZED (founder ruling)
    ---------------------------------------------------------------------------
-   R6 ratifies that the discriminator is NAMESPACED, with `<ns>.persona/1` as an
-   explicit PLACEHOLDER that "finalizes before the first public release." We are
-   pre-release, so the placeholder governs and this module is the single source
-   of truth: set NAMESPACE once and every fixture, validator, and writer follows.
+   R6 ratifies that the discriminator is NAMESPACED and "finalizes before the
+   first public release." That ruling is now made:
 
-   Two forms are accepted today:
-     - "<ns>.persona/1"  — canonical namespaced form (any ns pre-finalization)
-     - "persona/1"       — BARE form, accepted with a W_FORMAT_UNNAMESPACED
-                           warning because the repo README currently documents it.
-   The bare form is a pre-release courtesy, not a ratified alias. Finalizing R6
-   is a one-line change here (set NAMESPACE, flip ALLOW_BARE_FORMAT to false).
+       format discriminator : "twd.persona/1"   (ns "twd" = TheWhatDeep)
+       file extension       : ".pfile"
+
+   The namespace and the on-disk extension are deliberately decoupled from each
+   other and from the product name, exactly as R6 requires: renaming the product
+   or the extension never invalidates an existing file's `format` tag.
+
+   This module is the single source of truth. The bare, un-namespaced form
+   ("persona/1") is NO LONGER ACCEPTED — with the namespace ruled, accepting it
+   would violate R6. Set ALLOW_BARE_FORMAT back to true only for a deliberate,
+   documented migration window.
    ============================================================================ */
 
 "use strict";
 
 const { CODES, WARNINGS, ptr } = require("./errors.js");
 
-// --- R6 knobs (the one place to change when the namespace finalizes) -------
-const NAMESPACE = null; // null = unfinalized placeholder <ns>
-const ALLOW_BARE_FORMAT = true; // accept "persona/1" with a warning, pre-release only
+// --- R6 knobs (the one place the discriminator is defined) -----------------
+const NAMESPACE = "twd"; // R6 FINALIZED: TheWhatDeep
+const ALLOW_BARE_FORMAT = false; // R6: un-namespaced files are invalid
 const FORMAT_NAME = "persona";
 const SUPPORTED_FORMAT_MAJOR = 1;
+
+// The on-disk extension. Decoupled from the discriminator (R6): this may change
+// without invalidating any file, because loaders key off `format`, not the name.
+const FILE_EXTENSION = ".pfile";
 
 const RULESET_NAME = "persona-core";
 const SUPPORTED_RULESET_MAJOR = 1;
@@ -198,6 +205,7 @@ function checkContentVersion(value, findings, pointer) {
 module.exports = {
   NAMESPACE,
   ALLOW_BARE_FORMAT,
+  FILE_EXTENSION,
   FORMAT_NAME,
   SUPPORTED_FORMAT_MAJOR,
   RULESET_NAME,

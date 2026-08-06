@@ -17,11 +17,11 @@ AI:       I understand. I feel bad, but I forgive you
 **Persona** understands that AI conversations don't have consistency; this is what it aims to implement. A persistent, life-like character simulation for NPCs in-game (or in any setting, like D&D and more). It removes the weirdness, by implementing something called **determinism**.
 
 ## <div align="center">How does it work?</div>
-At the heart of Persona are what we call `.persona` files. They are the living, breathing, source of character representation in Persona's engine:
+At the heart of Persona are what we call `.pfile` files. They are the living, breathing, source of character representation in Persona's engine:
 
 ```JSON
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": { "name": "Maren", "contentVersion": "1.0.0", "author": "you", "license": "..." },
   "identity": { "characterId": "urn:persona:you:maren", "instanceId": null },

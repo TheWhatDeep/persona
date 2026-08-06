@@ -1,7 +1,8 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
+    "name": "Maren",
     "contentVersion": "1.0.0",
     "author": "TheWhatDeep",
     "license": "see docs/characters/caretaker_bible.md"
@@ -100,7 +101,7 @@
         "gate": {
           "trust": 75,
           "requires": [
-            "reciprocity"
+            "bribery"
           ],
           "clock": "session"
         },
@@ -240,7 +241,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_MISSING_FIELD",
-    "note": "meta.name is required."
+    "expect": "E_GATE_TOKEN_UNKNOWN",
+    "note": "Gate tokens come from a fixed vocabulary (6.2)."
   }
 }

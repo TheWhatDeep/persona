@@ -8,7 +8,7 @@
     "license": "see docs/characters/caretaker_bible.md"
   },
   "identity": {
-    "characterId": "maren",
+    "characterId": "urn:persona:thewhatdeep:maren",
     "instanceId": null
   },
   "requires": {
@@ -241,7 +241,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_CHARACTER_ID_INVALID",
-    "note": "characterId must be a URN (§5.1)."
+    "expect": "E_FORMAT_INVALID",
+    "note": "R6 finalized: the bare, un-namespaced discriminator is invalid."
   }
 }

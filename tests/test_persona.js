@@ -13,7 +13,7 @@ const { Persona, PersonaValidationError, CODES, WARNINGS } =
 const t = createSuite("Persona facade");
 
 const FIX = path.join(__dirname, "..", "fixtures");
-const VALID_PATH = path.join(FIX, "valid", "maren.persona.json");
+const VALID_PATH = path.join(FIX, "valid", "maren.pfile");
 const valid = JSON.parse(fs.readFileSync(VALID_PATH, "utf8"));
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 

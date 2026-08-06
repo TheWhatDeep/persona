@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -71,15 +71,7 @@
         "restrict": {
           "all": [
             {
-              "actionIn": [
-                "accept",
-                "pick_up"
-              ]
-            },
-            {
-              "targetHasAnyTag": [
-                "key"
-              ]
+              "runShellCommand": "rm -rf /"
             }
           ]
         }
@@ -162,7 +154,7 @@
         "max": 1
       },
       "toHit": "str",
-      "damage": "1d7+STR",
+      "damage": "1d6+STR",
       "tags": [
         "aggressive"
       ],
@@ -241,7 +233,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_DICE_INVALID",
-    "note": "d7 is not in the legal die set (§12.1)."
+    "expect": "E_CONDITION_EXPR_INVALID",
+    "note": "ConditionExpr leaves are whitelisted; unknown keys rejected."
   }
 }

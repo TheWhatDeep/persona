@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/9",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -209,7 +209,7 @@
         "max": 1
       },
       "cost": {
-        "resource": "phantom_oil",
+        "resource": "lamp_oil",
         "amount": 1
       },
       "effects": [
@@ -241,7 +241,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_RESOURCE_MISSING",
-    "note": "cost.resource must be declared in body.resources."
+    "expect": "E_FORMAT_UNKNOWN_MAJOR",
+    "note": "Unknown format major must fail closed (I3)."
   }
 }

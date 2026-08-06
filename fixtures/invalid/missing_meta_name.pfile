@@ -1,8 +1,7 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
-    "name": "Maren",
     "contentVersion": "1.0.0",
     "author": "TheWhatDeep",
     "license": "see docs/characters/caretaker_bible.md"
@@ -129,7 +128,7 @@
       "cha": 9
     },
     "hp": {
-      "current": 999,
+      "current": 22,
       "max": 22,
       "temp": 0
     },
@@ -241,7 +240,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_HP_BOUNDS",
-    "note": "hp.current may not exceed hp.max."
+    "expect": "E_MISSING_FIELD",
+    "note": "meta.name is required."
   }
 }

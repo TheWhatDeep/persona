@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -121,7 +121,7 @@
   },
   "body": {
     "abilities": {
-      "str": 99,
+      "str": 11,
       "dex": 12,
       "con": 13,
       "int": 12,
@@ -144,7 +144,9 @@
       "insight": 4,
       "perception": 4
     },
-    "conditions": [],
+    "conditions": [
+      "cursed_by_the_gm"
+    ],
     "resources": {
       "lamp_oil": {
         "current": 3,
@@ -241,7 +243,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_ABILITY_RANGE",
-    "note": "Ability scores bounded 1..30."
+    "expect": "E_CONDITION_UNKNOWN",
+    "note": "Conditions come from a fixed vocabulary (11)."
   }
 }

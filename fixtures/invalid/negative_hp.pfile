@@ -1,5 +1,5 @@
 {
-  "format": "persona/1",
+  "format": "twd.persona/1",
   "ruleset": "persona-core/1.0.0",
   "meta": {
     "name": "Maren",
@@ -129,7 +129,7 @@
       "cha": 9
     },
     "hp": {
-      "current": 22,
+      "current": -5,
       "max": 22,
       "temp": 0
     },
@@ -144,9 +144,7 @@
       "insight": 4,
       "perception": 4
     },
-    "conditions": [
-      "cursed_by_the_gm"
-    ],
+    "conditions": [],
     "resources": {
       "lamp_oil": {
         "current": 3,
@@ -243,7 +241,7 @@
     "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
   },
   "x-fixture": {
-    "expect": "E_CONDITION_UNKNOWN",
-    "note": "Conditions come from a fixed vocabulary (§11)."
+    "expect": "E_HP_BOUNDS",
+    "note": "hp.current must be >= 0; 0 is downed (R4)."
   }
 }
