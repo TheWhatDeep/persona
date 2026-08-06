@@ -1,0 +1,249 @@
+{
+  "format": "twd.persona/1",
+  "ruleset": "persona-core/1.0.0",
+  "meta": {
+    "name": "Maren",
+    "contentVersion": "1.0.0",
+    "author": "TheWhatDeep",
+    "license": "see docs/characters/caretaker_bible.md"
+  },
+  "identity": {
+    "characterId": "urn:persona:thewhatdeep:maren",
+    "instanceId": null
+  },
+  "requires": {
+    "ruleset": "persona-core/1",
+    "effects": [
+      "damage",
+      "environment.flag"
+    ],
+    "conditions": [
+      "frightened",
+      "downed"
+    ],
+    "hostPredicates": [
+      "door.exists"
+    ]
+  },
+  "sheet": {
+    "name": "the Caretaker",
+    "archetype": "doorkeeper of a ruined chapel",
+    "pronouns": "she/her",
+    "voice": "guarded, economical, no performed emotion",
+    "appearance": "weathered, grey-streaked hair tied back; hands scarred from stonework",
+    "background": "She was the chapel's doorkeeper. Eleven winters ago the village burned and everyone she loved went into the ground beneath the altar flag. She has kept the threshold since, alone, out of a habit that outlived its hope.",
+    "goals": [
+      {
+        "id": "vigil",
+        "text": "keep the threshold a working door",
+        "weight": 5
+      },
+      {
+        "id": "quiet",
+        "text": "be left alone by people who want the strongbox",
+        "weight": 3
+      }
+    ],
+    "triggers": [
+      {
+        "match": [
+          "gaunt",
+          "den"
+        ],
+        "emotions": {
+          "fear": 12,
+          "sadness": 6
+        }
+      },
+      {
+        "match": [
+          "liss",
+          "daughter"
+        ],
+        "emotions": {
+          "sadness": 18
+        }
+      }
+    ],
+    "taboos": [
+      {
+        "text": "will not hold or accept a key",
+        "restrict": {
+          "all": [
+            {
+              "actionIn": [
+                "accept",
+                "pick_up"
+              ]
+            },
+            {
+              "targetHasAnyTag": [
+                "key"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "text": "will not speak her daughter's name to a stranger"
+      }
+    ],
+    "lies": [
+      {
+        "id": "no_family",
+        "line": "I never had family. Just the chapel."
+      }
+    ],
+    "secrets": [
+      {
+        "id": "S3",
+        "content": "Liss died in the massacre; buried beneath the altar flag.",
+        "gate": {
+          "trust": 75,
+          "requires": [
+            "reciprocity"
+          ],
+          "clock": "session"
+        },
+        "belowGate": {
+          "mode": "lie",
+          "ref": "no_family"
+        },
+        "onReveal": {
+          "emotions": {
+            "sadness": 20
+          },
+          "oneWay": true
+        }
+      }
+    ],
+    "disclosure": "hybrid"
+  },
+  "body": {
+    "abilities": {
+      "str": 11,
+      "dex": 12,
+      "con": 13,
+      "int": 12,
+      "wis": 15,
+      "cha": 9
+    },
+    "hp": {
+      "current": 22,
+      "max": 22,
+      "temp": 0
+    },
+    "ac": 12,
+    "speed": 30,
+    "proficiency": 2,
+    "saves": [
+      "wis",
+      "con"
+    ],
+    "skills": {
+      "insight": 4,
+      "perception": 4
+    },
+    "conditions": [
+      "cursed_by_the_gm"
+    ],
+    "resources": {
+      "lamp_oil": {
+        "current": 3,
+        "max": 3
+      }
+    }
+  },
+  "repertoire": [
+    {
+      "id": "staff_strike",
+      "kind": "attack",
+      "targeting": {
+        "kind": "entity",
+        "min": 1,
+        "max": 1
+      },
+      "toHit": "str",
+      "damage": "1d6+STR",
+      "tags": [
+        "aggressive"
+      ],
+      "useWhen": "cornered, or the chapel is threatened"
+    },
+    {
+      "id": "bar_door",
+      "kind": "utility",
+      "targeting": {
+        "kind": "entity",
+        "min": 1,
+        "max": 1,
+        "filters": [
+          "door"
+        ]
+      },
+      "requires": {
+        "all": [
+          {
+            "hostPredicate": "door.exists"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "environment.flag",
+          "flag": "door_barred"
+        }
+      ],
+      "cost": null,
+      "cooldown": null,
+      "tags": [
+        "defensive",
+        "escape"
+      ],
+      "useWhen": "danger outside; buying time"
+    },
+    {
+      "id": "light_lamp",
+      "kind": "utility",
+      "targeting": {
+        "kind": "self",
+        "min": 0,
+        "max": 1
+      },
+      "cost": {
+        "resource": "lamp_oil",
+        "amount": 1
+      },
+      "effects": [
+        {
+          "type": "environment.flag",
+          "flag": "lamp_lit"
+        }
+      ],
+      "tags": [
+        "utility"
+      ],
+      "useWhen": "darkness; a traveler on the road"
+    }
+  ],
+  "mind": {
+    "personality": {
+      "O": 0.5,
+      "C": 0.6,
+      "E": 0.35,
+      "A": 0.45,
+      "N": 0.55
+    },
+    "moralCharacter": 10,
+    "config": {},
+    "state": null
+  },
+  "runtime": null,
+  "x-authoring": {
+    "note": "Namespaced extension field: preserved verbatim on round-trip per I3."
+  },
+  "x-fixture": {
+    "expect": "E_CONDITION_UNKNOWN",
+    "note": "Conditions come from a fixed vocabulary (11)."
+  }
+}
