@@ -1,0 +1,102 @@
+[
+  {
+    "file": "unknown_format_major.json",
+    "expect": "E_FORMAT_UNKNOWN_MAJOR",
+    "note": "Unknown format major must fail closed (I3)."
+  },
+  {
+    "file": "unknown_ruleset_major.json",
+    "expect": "E_RULESET_UNKNOWN_MAJOR",
+    "note": "Unknown ruleset major must fail closed (I3)."
+  },
+  {
+    "file": "malformed_format.json",
+    "expect": "E_FORMAT_INVALID",
+    "note": "Malformed format discriminator."
+  },
+  {
+    "file": "dangling_lie_ref.json",
+    "expect": "E_REF_DANGLING",
+    "note": "secrets[].belowGate.ref must resolve into sheet.lies[].id (§12.1)."
+  },
+  {
+    "file": "duplicate_action_id.json",
+    "expect": "E_ID_DUPLICATE",
+    "note": "Duplicate repertoire ids are rejected."
+  },
+  {
+    "file": "core_intent_redefined.json",
+    "expect": "E_ID_DUPLICATE",
+    "note": "CoreIntents are non-authorable (§9.1)."
+  },
+  {
+    "file": "unknown_gate_token.json",
+    "expect": "E_GATE_TOKEN_UNKNOWN",
+    "note": "Gate tokens come from a fixed vocabulary (§6.2)."
+  },
+  {
+    "file": "bad_dice.json",
+    "expect": "E_DICE_INVALID",
+    "note": "d7 is not in the legal die set (§12.1)."
+  },
+  {
+    "file": "dice_count_overflow.json",
+    "expect": "E_DICE_INVALID",
+    "note": "Dice count is bounded 1..20 (§12.1)."
+  },
+  {
+    "file": "hp_exceeds_max.json",
+    "expect": "E_HP_BOUNDS",
+    "note": "hp.current may not exceed hp.max."
+  },
+  {
+    "file": "negative_hp.json",
+    "expect": "E_HP_BOUNDS",
+    "note": "hp.current must be >= 0; 0 is downed (R4)."
+  },
+  {
+    "file": "missing_resource.json",
+    "expect": "E_RESOURCE_MISSING",
+    "note": "cost.resource must be declared in body.resources."
+  },
+  {
+    "file": "unknown_effect.json",
+    "expect": "E_EFFECT_UNKNOWN",
+    "note": "Effect types come from a fixed vocabulary (§10.3)."
+  },
+  {
+    "file": "unknown_condition.json",
+    "expect": "E_CONDITION_UNKNOWN",
+    "note": "Conditions come from a fixed vocabulary (§11)."
+  },
+  {
+    "file": "bad_character_id.json",
+    "expect": "E_CHARACTER_ID_INVALID",
+    "note": "characterId must be a URN (§5.1)."
+  },
+  {
+    "file": "bad_condition_expr.json",
+    "expect": "E_CONDITION_EXPR_INVALID",
+    "note": "ConditionExpr leaves are whitelisted; unknown keys rejected."
+  },
+  {
+    "file": "bad_ability_score.json",
+    "expect": "E_ABILITY_RANGE",
+    "note": "Ability scores bounded 1..30."
+  },
+  {
+    "file": "bad_disclosure.json",
+    "expect": "E_DISCLOSURE_INVALID",
+    "note": "Disclosure modes are fixed (§6.3)."
+  },
+  {
+    "file": "bad_target_spec.json",
+    "expect": "E_TARGET_SPEC_INVALID",
+    "note": "TargetSpec kind whitelist + min<=max."
+  },
+  {
+    "file": "missing_meta_name.json",
+    "expect": "E_MISSING_FIELD",
+    "note": "meta.name is required."
+  }
+]
