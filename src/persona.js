@@ -5,8 +5,8 @@
    One portable document, four organs, one runtime envelope:
 
        sheet   — identity and narrative constraint      (data, S1)
-       mind    — the shipped psychology (npc_mind.js)   (wrapped here, §15)
-       body    — d20 stat block                         (data in S1; API in S3)
+       mind    — the psychology (src/mind.js, D1)        (wrapped here, §15)
+       body    — d20 stat block                         (live Body, S3)
        repertoire — actions/spells                      (data in S1; logic in S4)
        runtime — null = template, populated = snapshot   (§12.3)
 
@@ -16,8 +16,10 @@
        advanceTime(hours): drift the mind + advance the fictional clock + expire
        hour/session-clocked windows (§7.4, §8). An instantiated persona always
        carries a populated envelope; `runtime: null` marks a template on disk.
+   S3: the body organ is a live Body; body actions route through the bridge,
+       which derives stimuli from the diff exactly once (I6). The mind organ is
+       src/mind.js (D1 rename); advanceTime settles relationships to anchors.
    Later slices:
-     - body mechanics + bridge + ledger      → S3
      - repertoire selection / combatStance   → S4
      - the Judge                             → S5
      - the turn state machine                → S6
@@ -33,7 +35,6 @@
 
 "use strict";
 
-const path = require("path");
 const fs = require("fs");
 
 const { CODES, WARNINGS, ptr, Findings, PersonaValidationError } = require("./errors.js");
@@ -42,7 +43,9 @@ const limits = require("./limits.js");
 const { validate } = require("./validate.js");
 const { newClock, advanceHours, startSession, tickClock, isLive } = require("./clock.js");
 const { makeRng, restoreRng, isSerializableRng } = require("./rng.js");
-const { NPCMind } = require(path.join(__dirname, "..", "legacy", "npc_mind.js"));
+const { Mind } = require("./mind.js");
+const { Body, capabilities } = require("./body.js");
+const { applyDiff } = require("./bridge.js");
 
 // Keys the schema knows about at the top level (§12.3).
 const KNOWN_TOP_LEVEL = [
@@ -164,7 +167,7 @@ class Persona {
 
     // --- organs ---
     this.sheet = deepClone(doc.sheet) || {};
-    this.body = deepClone(doc.body) || null;
+    this.body = doc.body != null ? new Body(doc.body) : null;
     this.repertoire = deepClone(doc.repertoire) || [];
 
     // §6.3 / §5.2: an untrusted import may not claim trusted-model disclosure.
@@ -220,8 +223,8 @@ class Persona {
     if (opts.extractJSON) config.extractJSON = opts.extractJSON;
 
     const mind = mindDoc.state
-      ? NPCMind.deserialize(config, mindDoc.state)
-      : new NPCMind(config);
+      ? Mind.deserialize(config, mindDoc.state)
+      : new Mind(config);
     return mind;
   }
 
@@ -270,6 +273,25 @@ class Persona {
 
   getSnapshot() {
     return this.mind.getSnapshot();
+  }
+
+  /* ---------------- body actions (§11, I6) -------------------------------
+  // Mutate the body, derive stimuli via the bridge ONCE. The body never touches
+  // the mind; the bridge is the only seam. */
+  capabilities() {
+    return this.body ? capabilities(this.body) : { mayAct: true, maySpeak: true, mayAttack: true, terminal: false };
+  }
+  applyDamage(n, type, attackerId) { return this._commitBodyDiff(this._requireBody().applyDamage(n, type, attackerId)); }
+  heal(n, healerId) { return this._commitBodyDiff(this._requireBody().heal(n, healerId)); }
+  addCondition(name, sourceId) { return this._commitBodyDiff(this._requireBody().addCondition(name, sourceId)); }
+  removeCondition(name) { return this._commitBodyDiff(this._requireBody().removeCondition(name)); }
+  _requireBody() {
+    if (!this.body) throw new Error("persona has no body organ");
+    return this.body;
+  }
+  _commitBodyDiff(diff) {
+    applyDiff(this.mind, diff); // bridge: derive + apply exactly once
+    return diff;
   }
 
   /* ---------------- runtime envelope — durations, cooldowns, disclosures (§8) */
@@ -322,6 +344,7 @@ class Persona {
   advanceTime(hours, opts) {
     opts = opts || {};
     this.mind.advanceTime(hours); // engine drift (additive)
+    this.mind.driftRelationships(); // live relationships settle toward anchors (§7.2)
     this.runtime.clock = advanceHours(this.runtime.clock, hours);
     if (opts.sessionId != null) this.runtime.clock = startSession(this.runtime.clock, opts.sessionId);
     this._expire();
@@ -356,7 +379,7 @@ class Persona {
       },
       requires: this.requires ? deepClone(this.requires) : null,
       sheet: deepClone(this.sheet),
-      body: this.body ? deepClone(this.body) : null,
+      body: this.body ? this.body.toJSON() : null, // live hp/conditions + preserved unknowns
       repertoire: deepClone(this.repertoire),
       mind: {
         personality: deepClone(this._mindDoc.personality) || {},

@@ -24,6 +24,7 @@ const { CODES, WARNINGS, ptr, Findings } = require("./errors.js");
 const fmt = require("./format.js");
 const limits = require("./limits.js");
 const { parseDice } = require("./dice.js");
+const body = require("./body.js");
 
 /* ---- fixed vocabularies (engine-owned; the AI can never extend these) ---- */
 
@@ -35,11 +36,10 @@ const GATE_CLOCKS = ["turn", "round", "hours", "session"];
 // §6.3 disclosure modes (R1: hybrid is the default).
 const DISCLOSURE_MODES = ["hybrid", "need-to-know", "trusted-model"];
 
-// §11 conditions the default ruleset understands.
-const KNOWN_CONDITIONS = [
-  "downed", "dead", "yielded", "escaped",
-  "frightened", "poisoned", "prone", "restrained", "stunned", "blinded", "deafened", "unconscious"
-];
+// §11 conditions the default ruleset understands — owned by the body organ
+// (the d20 set + the engine's explicit states, incl. `frozen` for the freeze
+// CoreIntent) so validator and runtime can never disagree.
+const KNOWN_CONDITIONS = Array.from(body.KNOWN_CONDITIONS);
 
 // §10.3 / §9.1 effect types the default ruleset understands.
 const KNOWN_EFFECTS = [
@@ -593,9 +593,18 @@ function validateBody(body, findings, ctx) {
   }
   ctx.resourceIds = resourceIds;
 
+  // saves: a list of proficient abilities, or (§11) a map ability -> total bonus.
   if (body.saves !== undefined) {
-    if (!Array.isArray(body.saves)) {
-      findings.error(CODES.TYPE, ptr("body", "saves"), "`saves` must be an array.");
+    if (isPlainObject(body.saves)) {
+      for (const k of Object.keys(body.saves)) {
+        if (ABILITY_KEYS.indexOf(k.toLowerCase()) === -1) {
+          findings.error(CODES.UNKNOWN_FIELD, ptr("body", "saves", k), 'Unknown ability "' + k + '".');
+        } else if (!limits.isFiniteNumber(body.saves[k])) {
+          findings.error(CODES.TYPE, ptr("body", "saves", k), "Save bonus must be a finite number (a total bonus, §11).");
+        }
+      }
+    } else if (!Array.isArray(body.saves)) {
+      findings.error(CODES.TYPE, ptr("body", "saves"), "`saves` must be an array of abilities or a map of total bonuses.");
     } else {
       body.saves.forEach((s, i) => {
         if (!isNonEmptyString(s) || ABILITY_KEYS.indexOf(String(s).toLowerCase()) === -1) {
