@@ -211,7 +211,11 @@ const fixedIds = () => "inst_test_" + ++idc;
   t.ok("sf1 serialized format is accepted by the validator",
     Persona.tryFrom(ser, { trust: "local-authored", instanceIdFactory: fixedIds }).ok);
   t.eq("sf2 ruleset carried forward", ser.ruleset, "persona-core/1.0.0");
-  t.ok("sf3 runtime stays null for a template-derived persona", ser.runtime === null);
+  // S2: the template on disk has runtime null; the live instance serializes as
+  // a snapshot (instanceId set) and so carries a populated envelope (§12.3).
+  t.ok("sf3a the committed template has a null runtime", valid.runtime === null);
+  t.ok("sf3b an instantiated persona serializes a populated runtime envelope",
+    ser.runtime && ser.runtime.clock && ser.runtime.rng && ser.runtime.rng.algorithm === "mulberry32");
   t.ok("sf4 mind.state is populated after serialize", ser.mind.state && typeof ser.mind.state === "object");
 }
 

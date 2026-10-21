@@ -48,4 +48,15 @@ function createSuite(label) {
   return { ok, eq, throws, done, counts: () => ({ passed, failed }) };
 }
 
-module.exports = { createSuite };
+// Flat, module-level form used by the S2+ suites: `check(name, cond, detail)`,
+// `throws(name, fn, pred)`, then `summary()` once at the end. Same output shape.
+const flat = createSuite();
+
+function summary() {
+  const c = flat.counts();
+  console.log("\n" + c.passed + " passed, " + c.failed + " failed");
+  process.exitCode = c.failed ? 1 : 0;
+  return { pass: c.passed, fail: c.failed };
+}
+
+module.exports = { createSuite, check: flat.ok, throws: flat.throws, summary };

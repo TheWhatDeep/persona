@@ -509,7 +509,13 @@
 
     tick() {
       this.turn++;
+      this._driftTick();
+    }
 
+    // Drift-only time passage: everything tick() does EXCEPT advancing the turn
+    // counter. Extracted additively for advanceTime (§7.4). tick()'s behavior is
+    // unchanged — it is still turn++ followed by this exact body.
+    _driftTick() {
       // Needs drift (Sims mechanic over Maslow structure)
       for (const id in NEEDS) {
         const def = NEEDS[id];
@@ -613,6 +619,21 @@
           this.moralCharacter = clamp(this.moralCharacter + Math.sign(dev) * 0.05, -100, 100);
         }
       }
+    }
+
+    // advanceTime(hours): fictional wall-clock passage (spec §7.4). Applies
+    // drift-only ticks — no turn or round semantics, keeping the clock domains
+    // separate (§8). Finite non-negative only. One drift tick per fictional
+    // hour is the S2 baseline; sub-hour granularity is a demo-gate tuning
+    // concern. Returns the number of drift ticks applied. The host/facade owns
+    // clock bookkeeping and the expiry of hour/session-clocked windows.
+    advanceTime(hours) {                       // TUNING: 1 drift tick per hour
+      if (!Number.isFinite(hours) || hours < 0) {
+        throw new Error("advanceTime: finite non-negative hours required");
+      }
+      const ticks = Math.floor(hours);
+      for (let i = 0; i < ticks; i++) this._driftTick();
+      return ticks;
     }
 
     _instantAffect() {

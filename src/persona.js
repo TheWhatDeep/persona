@@ -10,9 +10,13 @@
        repertoire — actions/spells                      (data in S1; logic in S4)
        runtime — null = template, populated = snapshot   (§12.3)
 
-   S1 SCOPE. This is the FORMAT slice: load, validate, identify, trust-gate,
-   serialize, round-trip. Behavior lands in later slices:
-     - clocks / advanceTime / activeEffects  → S2
+   S1: load, validate, identify, trust-gate, serialize, round-trip.
+   S2: own the runtime envelope — clock, per-entry cooldowns, active effects
+       with typed Expiry, per-audience disclosures, serialized rng — and
+       advanceTime(hours): drift the mind + advance the fictional clock + expire
+       hour/session-clocked windows (§7.4, §8). An instantiated persona always
+       carries a populated envelope; `runtime: null` marks a template on disk.
+   Later slices:
      - body mechanics + bridge + ledger      → S3
      - repertoire selection / combatStance   → S4
      - the Judge                             → S5
@@ -36,6 +40,8 @@ const { CODES, WARNINGS, ptr, Findings, PersonaValidationError } = require("./er
 const fmt = require("./format.js");
 const limits = require("./limits.js");
 const { validate } = require("./validate.js");
+const { newClock, advanceHours, startSession, tickClock, isLive } = require("./clock.js");
+const { makeRng, restoreRng, isSerializableRng } = require("./rng.js");
 const { NPCMind } = require(path.join(__dirname, "..", "legacy", "npc_mind.js"));
 
 // Keys the schema knows about at the top level (§12.3).
@@ -82,6 +88,39 @@ function collectExtensions(obj, findings, pointerPath) {
 // Deterministic-friendly: an injectable id factory keeps replay reproducible
 // (P4 — every seam ships a default and accepts a replacement). The default uses
 // crypto randomness; hosts running a ReplayManifest inject their own.
+// FNV-1a — a deterministic seed for the default rng stream when the host
+// supplies neither an rng nor a seed (derived from the instanceId so distinct
+// instances get distinct streams without reading the clock).
+function hashString(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < String(s).length; i++) { h ^= String(s).charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+// §5.1 host-supplied remap table {oldInstanceId: newInstanceId}, applied to the
+// identity and the per-audience disclosure keys. Unknown ids are left as-is
+// (unresolved-reference tolerance). Returns a new document.
+function applyRemap(data, remap) {
+  if (!remap || typeof remap !== "object") return data;
+  const doc = deepClone(data);
+  if (doc.identity && doc.identity.instanceId && remap[doc.identity.instanceId]) {
+    doc.identity.instanceId = remap[doc.identity.instanceId];
+  }
+  if (doc.runtime && doc.runtime.disclosures) {
+    const out = {};
+    for (const secretId of Object.keys(doc.runtime.disclosures)) {
+      const perAudience = doc.runtime.disclosures[secretId];
+      const mapped = {};
+      for (const audience of Object.keys(perAudience)) {
+        mapped[remap[audience] || audience] = perAudience[audience];
+      }
+      out[secretId] = mapped;
+    }
+    doc.runtime.disclosures = out;
+  }
+  return doc;
+}
+
 let _fallbackCounter = 0;
 function defaultInstanceIdFactory() {
   try {
@@ -113,7 +152,15 @@ class Persona {
     this.characterId = identity.characterId;
     // instanceId is assigned at instantiation if the document is a template.
     const factory = opts.instanceIdFactory || defaultInstanceIdFactory;
-    this.instanceId = identity.instanceId || factory();
+    this.instanceId = identity.instanceId || opts.instanceId || factory();
+
+    // --- rng stream (§13). Precedence: explicit host rng > restored stream
+    // from the snapshot > a fresh seeded stream. A restored non-serializable
+    // ("host-provided") stream falls through to a fresh one.
+    const savedRng = doc.runtime && doc.runtime.rng;
+    if (typeof opts.rng === "function") this.rng = opts.rng;
+    else if (savedRng && savedRng.algorithm && savedRng.algorithm !== "host-provided") this.rng = restoreRng(savedRng);
+    else this.rng = makeRng(opts.seed != null ? opts.seed : hashString(this.instanceId));
 
     // --- organs ---
     this.sheet = deepClone(doc.sheet) || {};
@@ -131,8 +178,21 @@ class Persona {
     this._mindDoc = mindDoc;
     this.mind = this._buildMind(mindDoc, opts);
 
-    // --- runtime envelope (§12.3): null = template, object = snapshot ---
-    this.runtime = deepClone(doc.runtime) || null;
+    // --- runtime envelope (§12.3): null on disk = template; an instance always
+    // owns one (S2). Rehydrated from a snapshot, or created fresh.
+    const rt = doc.runtime;
+    this.runtime = rt == null
+      ? { clock: newClock({ sessionId: opts.sessionId }), cooldowns: {}, activeEffects: [], disclosures: {} }
+      : {
+          clock: newClock(rt.clock),
+          cooldowns: rt.cooldowns ? deepClone(rt.cooldowns) : {},
+          activeEffects: Array.isArray(rt.activeEffects) ? deepClone(rt.activeEffects) : [],
+          disclosures: rt.disclosures ? deepClone(rt.disclosures) : {}
+        };
+  }
+
+  get clock() {
+    return this.runtime.clock;
   }
 
   _buildMind(mindDoc, opts) {
@@ -153,9 +213,10 @@ class Persona {
       moralCharacter: mindDoc.moralCharacter != null ? mindDoc.moralCharacter : 0
     });
 
-    // Injectable seams pass straight through (P4).
+    // Injectable seams pass straight through (P4). The mind draws from the
+    // persona's own stream so a snapshot replays exactly (§13).
     if (opts.transport) config.transport = opts.transport;
-    if (opts.rng) config.rng = opts.rng;
+    config.rng = this.rng;
     if (opts.extractJSON) config.extractJSON = opts.extractJSON;
 
     const mind = mindDoc.state
@@ -211,6 +272,78 @@ class Persona {
     return this.mind.getSnapshot();
   }
 
+  /* ---------------- runtime envelope — durations, cooldowns, disclosures (§8) */
+
+  // Add an active effect with a typed Expiry (or null = permanent).
+  addEffect(effect, expiry) {
+    const e = Object.assign({}, effect, { expiry: expiry || null });
+    this.runtime.activeEffects.push(e);
+    return e;
+  }
+  activeEffects() {
+    return this.runtime.activeEffects.filter((e) => isLive(e.expiry, this.runtime.clock));
+  }
+
+  // Per-entry cooldown, keyed by repertoire entry id, with a typed Expiry.
+  setCooldown(entryId, expiry) {
+    this.runtime.cooldowns[entryId] = expiry;
+    return this;
+  }
+  cooldownActive(entryId) {
+    const e = this.runtime.cooldowns[entryId];
+    return e ? isLive(e, this.runtime.clock) : false;
+  }
+
+  // Per-audience disclosure (§6.2). Reveals are one-way per listener.
+  discloseTo(secretId, instanceId, record) {
+    if (!this.runtime.disclosures[secretId]) this.runtime.disclosures[secretId] = {};
+    this.runtime.disclosures[secretId][instanceId] = record || { revealed: true };
+    return this;
+  }
+  isDisclosedTo(secretId, instanceId) {
+    const d = this.runtime.disclosures[secretId];
+    return !!(d && d[instanceId]);
+  }
+
+  // Advance the discrete clocks (turn/round) and expire what has lapsed.
+  tickTurn() {
+    this.runtime.clock = tickClock(this.runtime.clock, "turn");
+    this._expire();
+    return this;
+  }
+  tickRound() {
+    this.runtime.clock = tickClock(this.runtime.clock, "round");
+    this._expire();
+    return this;
+  }
+
+  // Fictional wall-clock passage (§7.4): drift the mind, advance elapsedHours,
+  // optionally roll into a new session, then expire hour/session windows.
+  advanceTime(hours, opts) {
+    opts = opts || {};
+    this.mind.advanceTime(hours); // engine drift (additive)
+    this.runtime.clock = advanceHours(this.runtime.clock, hours);
+    if (opts.sessionId != null) this.runtime.clock = startSession(this.runtime.clock, opts.sessionId);
+    this._expire();
+    return this;
+  }
+
+  // Begin a new host-scoped session; expire session-clocked windows.
+  startSession(sessionId) {
+    this.runtime.clock = startSession(this.runtime.clock, sessionId);
+    this._expire();
+    return this;
+  }
+
+  // Drop every effect/cooldown whose window has closed under the current clock.
+  _expire() {
+    const c = this.runtime.clock;
+    this.runtime.activeEffects = this.runtime.activeEffects.filter((e) => isLive(e.expiry, c));
+    for (const k of Object.keys(this.runtime.cooldowns)) {
+      if (!isLive(this.runtime.cooldowns[k], c)) delete this.runtime.cooldowns[k];
+    }
+  }
+
   /* ---------------- serialization (I3) ---------------------------------- */
   serialize() {
     const out = {
@@ -232,7 +365,15 @@ class Persona {
         // The live mind's full state — this is what makes the round-trip lossless.
         state: this.mind.serialize()
       },
-      runtime: this.runtime ? deepClone(this.runtime) : null
+      runtime: {
+        clock: Object.assign({}, this.runtime.clock),
+        cooldowns: deepClone(this.runtime.cooldowns),
+        activeEffects: deepClone(this.runtime.activeEffects),
+        disclosures: deepClone(this.runtime.disclosures),
+        // A host-injected rng may not be serializable; record that honestly so
+        // replay (§13) knows the stream came from outside.
+        rng: isSerializableRng(this.rng) ? this.rng.toJSON() : { algorithm: "host-provided" }
+      }
     };
     if (this._mindDoc.voiceFragment !== undefined) {
       out.mind.voiceFragment = this._mindDoc.voiceFragment;
@@ -261,8 +402,11 @@ class Persona {
   /* ---------------- construction ---------------------------------------- */
 
   // Validate + construct. Fails CLOSED: throws PersonaValidationError on any error.
+  // options: { trust, instanceId, instanceIdFactory, rng, seed, sessionId,
+  //            remap, transport, extractJSON }.
   static from(data, options) {
     options = options || {};
+    if (options.remap) data = applyRemap(data, options.remap);
     const trust = options.trust || limits.DEFAULT_TRUST;
     const result = validate(data, { trust });
 
@@ -278,9 +422,12 @@ class Persona {
       trust,
       findings: findings.items,
       extensions,
+      instanceId: options.instanceId,
       instanceIdFactory: options.instanceIdFactory,
       transport: options.transport,
       rng: options.rng,
+      seed: options.seed,
+      sessionId: options.sessionId,
       extractJSON: options.extractJSON
     });
   }
@@ -319,28 +466,7 @@ class Persona {
   // §5.1: deserialization tolerates unresolved references and accepts a
   // host-supplied remapping table for instance ids.
   static deserialize(data, options) {
-    options = options || {};
-    const remap = options.remap || null;
-    let doc = data;
-    if (remap && typeof remap === "object") {
-      doc = deepClone(data);
-      if (doc.identity && doc.identity.instanceId && remap[doc.identity.instanceId]) {
-        doc.identity.instanceId = remap[doc.identity.instanceId];
-      }
-      if (doc.runtime && doc.runtime.disclosures) {
-        const out = {};
-        for (const secretId of Object.keys(doc.runtime.disclosures)) {
-          const perAudience = doc.runtime.disclosures[secretId];
-          const mapped = {};
-          for (const audience of Object.keys(perAudience)) {
-            mapped[remap[audience] || audience] = perAudience[audience];
-          }
-          out[secretId] = mapped;
-        }
-        doc.runtime.disclosures = out;
-      }
-    }
-    return Persona.from(doc, options);
+    return Persona.from(data, options);
   }
 }
 

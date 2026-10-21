@@ -26,7 +26,7 @@ const ROOT = path.join(__dirname, "..");
 
 const GROUPS = [
   { name: "legacy (the shipped mind)", dir: path.join(ROOT, "legacy", "tests"), required: true },
-  { name: "S1 format", dir: path.join(ROOT, "tests"), required: true },
+  { name: "engine (src/)", dir: path.join(ROOT, "tests"), required: true },
   { name: "tools (benchmarks)", dir: path.join(ROOT, "tools", "tests"), required: false },
   { name: "demo (jsdom)", dir: path.join(ROOT, "demo", "tests"), required: false, needsJsdom: true }
 ];
