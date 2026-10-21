@@ -5,7 +5,7 @@
 
 const path = require("path");
 const { createSuite } = require(path.join(__dirname, "_harness.js"));
-const { parseDice, isValidDice, LEGAL_DICE, MAX_COUNT } = require(path.join(__dirname, "..", "src", "dice.js"));
+const { parseDice, isValidDice, rollDice, LEGAL_DICE, MAX_COUNT } = require(path.join(__dirname, "..", "src", "dice.js"));
 
 const t = createSuite("dice grammar");
 
@@ -83,5 +83,14 @@ rejects.forEach(([expr, why], i) => {
 
 // --- long input is rejected by length bound, not by scanning --------------
 t.ok("s2 over-long expression rejected", !isValidDice("1d6" + "+1".repeat(100)));
+
+// --- deterministic rolling (the Judge's dice, I5) ---------------------------
+t.ok("r1 deterministic with seeded rng (2d6+3, all 1s = 5)", rollDice("2d6+3", null, () => 0).total === 5);
+t.ok("r2 ability term bound via ctx.modifier (1d8+STR, die 5 + 2 = 7)",
+  rollDice("1d8+STR", { modifier: () => 2 }, () => 0.5).total === 7);
+t.ok("r3 ability term reaches ctx lowercased", rollDice("1d4+WIS", { modifier: (a) => (a === "wis" ? 3 : 0) }, () => 0).total === 4);
+t.ok("r4 crit doubles the dice count (1d6 -> 2 dice)", rollDice("1d6", null, () => 0, { crit: true }).count === 2);
+t.ok("r5 total clamps at 0 (1d4-10)", rollDice("1d4-10", null, () => 0).total === 0);
+t.ok("r6 invalid dice -> null", rollDice("1d7", null, () => 0) === null);
 
 t.done();

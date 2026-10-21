@@ -1,0 +1,719 @@
+{
+  "manifest": {
+    "ruleset": "persona-core/1.0.0",
+    "resolver": {
+      "id": "persona-core.d20",
+      "version": "1.0.0"
+    },
+    "initialWorldSnapshot": {
+      "actors": [
+        {
+          "format": "twd.persona/1",
+          "ruleset": "persona-core/1.0.0",
+          "meta": {
+            "name": "Guard",
+            "contentVersion": "1.0.0"
+          },
+          "identity": {
+            "characterId": "urn:persona:demo:guard",
+            "instanceId": "Guard"
+          },
+          "requires": null,
+          "sheet": {
+            "name": "Guard",
+            "disclosure": "hybrid"
+          },
+          "body": {
+            "abilities": {
+              "str": 15,
+              "dex": 12,
+              "con": 13,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "hp": {
+              "max": 12,
+              "current": 12,
+              "temp": 0
+            },
+            "ac": 12,
+            "speed": 30,
+            "proficiency": 2,
+            "saves": {},
+            "skills": {},
+            "conditions": [],
+            "resources": {}
+          },
+          "repertoire": [
+            {
+              "id": "strike",
+              "kind": "attack",
+              "targeting": {
+                "kind": "entity",
+                "min": 1,
+                "max": 1
+              },
+              "effects": [
+                {
+                  "type": "damage",
+                  "amount": "1d6+STR",
+                  "damageType": "slashing"
+                }
+              ],
+              "tags": [
+                "offensive",
+                "attack",
+                "weapon"
+              ]
+            }
+          ],
+          "mind": {
+            "personality": {
+              "C": 0.5,
+              "N": 0.5
+            },
+            "moralCharacter": -60,
+            "config": {
+              "emotions": {
+                "anger": 75
+              }
+            },
+            "state": {
+              "version": 1,
+              "name": "Guard",
+              "turn": 0,
+              "needs": {
+                "hunger": 20,
+                "thirst": 15,
+                "fatigue": 20,
+                "pain": 0,
+                "safety": 15,
+                "social": 35,
+                "esteem": 20,
+                "purpose": 30
+              },
+              "emotions": {
+                "joy": 30,
+                "trust": 25,
+                "fear": 10,
+                "surprise": 5,
+                "sadness": 15,
+                "disgust": 5,
+                "anger": 75,
+                "anticipation": 20
+              },
+              "emotionBaselines": {
+                "joy": 30,
+                "trust": 25,
+                "fear": 10,
+                "surprise": 5,
+                "sadness": 15,
+                "disgust": 5,
+                "anger": 5,
+                "anticipation": 20
+              },
+              "mood": {
+                "valence": 0,
+                "arousal": 0
+              },
+              "relationship": {
+                "trust": 30,
+                "liking": 40,
+                "respect": 40,
+                "fear": 5,
+                "patience": 70,
+                "familiarity": 0
+              },
+              "relationships": {
+                "player": {
+                  "values": {
+                    "trust": 30,
+                    "liking": 40,
+                    "respect": 40,
+                    "fear": 5,
+                    "patience": 70,
+                    "familiarity": 0
+                  },
+                  "anchor": {
+                    "trust": 30,
+                    "liking": 40,
+                    "respect": 40,
+                    "fear": 5,
+                    "patience": 70,
+                    "familiarity": 0
+                  }
+                }
+              },
+              "ledger": [],
+              "ledgerSeq": 0,
+              "willpower": {
+                "current": 55,
+                "max": 55
+              },
+              "hopelessness": 0,
+              "broken": false,
+              "moralCharacter": -60,
+              "moralState": -60,
+              "lastEvents": [],
+              "memory": {
+                "lastPlayerUtterances": [],
+                "lastNpcReplies": []
+              },
+              "topicTree": {
+                "topics": []
+              }
+            }
+          },
+          "runtime": {
+            "clock": {
+              "turn": 0,
+              "round": 0,
+              "elapsedHours": 0,
+              "sessionId": "session-1"
+            },
+            "cooldowns": {},
+            "activeEffects": [],
+            "disclosures": {},
+            "rng": {
+              "algorithm": "mulberry32",
+              "state": 100
+            }
+          }
+        },
+        {
+          "format": "twd.persona/1",
+          "ruleset": "persona-core/1.0.0",
+          "meta": {
+            "name": "Raider",
+            "contentVersion": "1.0.0"
+          },
+          "identity": {
+            "characterId": "urn:persona:demo:raider",
+            "instanceId": "Raider"
+          },
+          "requires": null,
+          "sheet": {
+            "name": "Raider",
+            "disclosure": "hybrid"
+          },
+          "body": {
+            "abilities": {
+              "str": 16,
+              "dex": 12,
+              "con": 12,
+              "int": 10,
+              "wis": 10,
+              "cha": 10
+            },
+            "hp": {
+              "max": 10,
+              "current": 10,
+              "temp": 0
+            },
+            "ac": 11,
+            "speed": 30,
+            "proficiency": 2,
+            "saves": {},
+            "skills": {},
+            "conditions": [],
+            "resources": {}
+          },
+          "repertoire": [
+            {
+              "id": "strike",
+              "kind": "attack",
+              "targeting": {
+                "kind": "entity",
+                "min": 1,
+                "max": 1
+              },
+              "effects": [
+                {
+                  "type": "damage",
+                  "amount": "1d6+STR",
+                  "damageType": "slashing"
+                }
+              ],
+              "tags": [
+                "offensive",
+                "attack",
+                "weapon"
+              ]
+            }
+          ],
+          "mind": {
+            "personality": {
+              "C": 0.5,
+              "N": 0.5
+            },
+            "moralCharacter": -60,
+            "config": {
+              "emotions": {
+                "anger": 75
+              }
+            },
+            "state": {
+              "version": 1,
+              "name": "Raider",
+              "turn": 0,
+              "needs": {
+                "hunger": 20,
+                "thirst": 15,
+                "fatigue": 20,
+                "pain": 0,
+                "safety": 15,
+                "social": 35,
+                "esteem": 20,
+                "purpose": 30
+              },
+              "emotions": {
+                "joy": 30,
+                "trust": 25,
+                "fear": 10,
+                "surprise": 5,
+                "sadness": 15,
+                "disgust": 5,
+                "anger": 75,
+                "anticipation": 20
+              },
+              "emotionBaselines": {
+                "joy": 30,
+                "trust": 25,
+                "fear": 10,
+                "surprise": 5,
+                "sadness": 15,
+                "disgust": 5,
+                "anger": 5,
+                "anticipation": 20
+              },
+              "mood": {
+                "valence": 0,
+                "arousal": 0
+              },
+              "relationship": {
+                "trust": 30,
+                "liking": 40,
+                "respect": 40,
+                "fear": 5,
+                "patience": 70,
+                "familiarity": 0
+              },
+              "relationships": {
+                "player": {
+                  "values": {
+                    "trust": 30,
+                    "liking": 40,
+                    "respect": 40,
+                    "fear": 5,
+                    "patience": 70,
+                    "familiarity": 0
+                  },
+                  "anchor": {
+                    "trust": 30,
+                    "liking": 40,
+                    "respect": 40,
+                    "fear": 5,
+                    "patience": 70,
+                    "familiarity": 0
+                  }
+                }
+              },
+              "ledger": [],
+              "ledgerSeq": 0,
+              "willpower": {
+                "current": 55,
+                "max": 55
+              },
+              "hopelessness": 0,
+              "broken": false,
+              "moralCharacter": -60,
+              "moralState": -60,
+              "lastEvents": [],
+              "memory": {
+                "lastPlayerUtterances": [],
+                "lastNpcReplies": []
+              },
+              "topicTree": {
+                "topics": []
+              }
+            }
+          },
+          "runtime": {
+            "clock": {
+              "turn": 0,
+              "round": 0,
+              "elapsedHours": 0,
+              "sessionId": "session-1"
+            },
+            "cooldowns": {},
+            "activeEffects": [],
+            "disclosures": {},
+            "rng": {
+              "algorithm": "mulberry32",
+              "state": 200
+            }
+          }
+        }
+      ]
+    },
+    "judgeSeed": 3,
+    "orderedHostInputs": [],
+    "clockInputs": [],
+    "rngStreams": {
+      "Guard": {
+        "algorithm": "mulberry32",
+        "state": 100
+      },
+      "Raider": {
+        "algorithm": "mulberry32",
+        "state": 200
+      }
+    },
+    "transportLog": [],
+    "noProgressRounds": 3
+  },
+  "transcript": [
+    {
+      "round": 1,
+      "actor": "Guard",
+      "stance": "fight",
+      "intent": {
+        "actionId": "strike",
+        "targetIds": [
+          "Raider"
+        ]
+      },
+      "verdict": {
+        "status": "resolved",
+        "outcomes": [
+          {
+            "targetId": "Raider",
+            "result": "success",
+            "rolls": [
+              {
+                "kind": "attack",
+                "die": 20,
+                "raw": 15,
+                "modifier": 4,
+                "total": 19,
+                "vs": {
+                  "ac": 11
+                },
+                "crit": false,
+                "fumble": false
+              },
+              {
+                "kind": "damage",
+                "expr": "1d6+STR",
+                "amount": 3,
+                "dice": [
+                  1
+                ],
+                "crit": false
+              }
+            ]
+          }
+        ]
+      },
+      "facts": [
+        "Guard hits Raider for 3 (Raider at 7/10)"
+      ],
+      "state": [
+        {
+          "id": "Guard",
+          "hp": 12,
+          "conditions": []
+        },
+        {
+          "id": "Raider",
+          "hp": 7,
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "actor": "Raider",
+      "stance": "fight",
+      "intent": {
+        "actionId": "strike",
+        "targetIds": [
+          "Guard"
+        ]
+      },
+      "verdict": {
+        "status": "resolved",
+        "outcomes": [
+          {
+            "targetId": "Guard",
+            "result": "success",
+            "rolls": [
+              {
+                "kind": "attack",
+                "die": 20,
+                "raw": 10,
+                "modifier": 5,
+                "total": 15,
+                "vs": {
+                  "ac": 12
+                },
+                "crit": false,
+                "fumble": false
+              },
+              {
+                "kind": "damage",
+                "expr": "1d6+STR",
+                "amount": 4,
+                "dice": [
+                  1
+                ],
+                "crit": false
+              }
+            ]
+          }
+        ]
+      },
+      "facts": [
+        "Raider hits Guard for 4 (Guard at 8/12)"
+      ],
+      "state": [
+        {
+          "id": "Guard",
+          "hp": 8,
+          "conditions": []
+        },
+        {
+          "id": "Raider",
+          "hp": 7,
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "actor": "Guard",
+      "stance": "fight",
+      "intent": {
+        "actionId": "strike",
+        "targetIds": [
+          "Raider"
+        ]
+      },
+      "verdict": {
+        "status": "resolved",
+        "outcomes": [
+          {
+            "targetId": "Raider",
+            "result": "success",
+            "rolls": [
+              {
+                "kind": "attack",
+                "die": 20,
+                "raw": 16,
+                "modifier": 4,
+                "total": 20,
+                "vs": {
+                  "ac": 11
+                },
+                "crit": false,
+                "fumble": false
+              },
+              {
+                "kind": "damage",
+                "expr": "1d6+STR",
+                "amount": 5,
+                "dice": [
+                  3
+                ],
+                "crit": false
+              }
+            ]
+          }
+        ]
+      },
+      "facts": [
+        "Guard hits Raider for 5 (Raider at 2/10)"
+      ],
+      "state": [
+        {
+          "id": "Guard",
+          "hp": 8,
+          "conditions": []
+        },
+        {
+          "id": "Raider",
+          "hp": 2,
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "actor": "Raider",
+      "stance": "fight",
+      "intent": {
+        "actionId": "strike",
+        "targetIds": [
+          "Guard"
+        ]
+      },
+      "verdict": {
+        "status": "resolved",
+        "outcomes": [
+          {
+            "targetId": "Guard",
+            "result": "success",
+            "rolls": [
+              {
+                "kind": "attack",
+                "die": 20,
+                "raw": 10,
+                "modifier": 5,
+                "total": 15,
+                "vs": {
+                  "ac": 12
+                },
+                "crit": false,
+                "fumble": false
+              },
+              {
+                "kind": "damage",
+                "expr": "1d6+STR",
+                "amount": 4,
+                "dice": [
+                  1
+                ],
+                "crit": false
+              }
+            ]
+          }
+        ]
+      },
+      "facts": [
+        "Raider hits Guard for 4 (Guard at 4/12)"
+      ],
+      "state": [
+        {
+          "id": "Guard",
+          "hp": 4,
+          "conditions": []
+        },
+        {
+          "id": "Raider",
+          "hp": 2,
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "actor": "Guard",
+      "stance": "fight",
+      "intent": {
+        "actionId": "strike",
+        "targetIds": [
+          "Raider"
+        ]
+      },
+      "verdict": {
+        "status": "resolved",
+        "outcomes": [
+          {
+            "targetId": "Raider",
+            "result": "failure",
+            "rolls": [
+              {
+                "kind": "attack",
+                "die": 20,
+                "raw": 6,
+                "modifier": 4,
+                "total": 10,
+                "vs": {
+                  "ac": 11
+                },
+                "crit": false,
+                "fumble": false
+              }
+            ]
+          }
+        ]
+      },
+      "facts": [],
+      "state": [
+        {
+          "id": "Guard",
+          "hp": 4,
+          "conditions": []
+        },
+        {
+          "id": "Raider",
+          "hp": 2,
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "actor": "Raider",
+      "stance": "fight",
+      "intent": {
+        "actionId": "strike",
+        "targetIds": [
+          "Guard"
+        ]
+      },
+      "verdict": {
+        "status": "resolved",
+        "outcomes": [
+          {
+            "targetId": "Guard",
+            "result": "success",
+            "rolls": [
+              {
+                "kind": "attack",
+                "die": 20,
+                "raw": 12,
+                "modifier": 5,
+                "total": 17,
+                "vs": {
+                  "ac": 12
+                },
+                "crit": false,
+                "fumble": false
+              },
+              {
+                "kind": "damage",
+                "expr": "1d6+STR",
+                "amount": 5,
+                "dice": [
+                  2
+                ],
+                "crit": false
+              }
+            ]
+          }
+        ]
+      },
+      "facts": [
+        "Raider hits Guard for 4 (Guard at 0/12); Guard goes down"
+      ],
+      "state": [
+        {
+          "id": "Guard",
+          "hp": 0,
+          "conditions": [
+            "downed"
+          ]
+        },
+        {
+          "id": "Raider",
+          "hp": 2,
+          "conditions": []
+        }
+      ]
+    }
+  ],
+  "status": "ended",
+  "rounds": 3
+}

@@ -15,8 +15,8 @@
      - bounds every numeric literal,
      - returns a structured AST or a structured reason — it does not throw.
 
-   Rolling is NOT implemented here. S1 validates data shape only; the Judge (S5)
-   owns resolution and rolls against its own seeded RNG.
+   rollDice() (S5) rolls a parsed expression against an INJECTED rng — the
+   Judge's seeded stream (I5). It never reads ambient randomness when given one.
    ============================================================================ */
 
 "use strict";
@@ -160,4 +160,31 @@ function isValidDice(expr) {
   return parseDice(expr).ok;
 }
 
-module.exports = { parseDice, isValidDice, LEGAL_DICE, ABILITIES, MIN_COUNT, MAX_COUNT, MAX_TERM };
+// Deterministic roll (the Judge's only randomness comes through `rng`, a seeded
+// stream — I5). Ability terms bind via `ctx.modifier(ability)`; absent a ctx
+// they contribute 0. opts.crit doubles the dice count (5e-style, TUNING).
+// Returns { total, rolls, count, faces, modTotal } or null if `expr` is invalid.
+function rollDice(expr, ctx, rng, opts) {
+  const parsed = parseDice(expr);
+  if (!parsed.ok) return null;
+  opts = opts || {};
+  const r = rng || Math.random;
+  const faces = parsed.ast.dice.die;
+  const count = opts.crit ? parsed.ast.dice.count * 2 : parsed.ast.dice.count;
+  const rolls = [];
+  let total = 0;
+  for (let i = 0; i < count; i++) {
+    const roll = 1 + Math.floor(r() * faces);
+    rolls.push(roll);
+    total += roll;
+  }
+  let modTotal = 0;
+  for (const term of parsed.ast.terms) {
+    const v = term.kind === "int" ? term.value : (ctx && typeof ctx.modifier === "function" ? ctx.modifier(term.value) : 0);
+    modTotal += term.sign * v;
+  }
+  total += modTotal;
+  return { total: Math.max(0, total), rolls, count, faces, modTotal };
+}
+
+module.exports = { parseDice, isValidDice, rollDice, LEGAL_DICE, ABILITIES, MIN_COUNT, MAX_COUNT, MAX_TERM };
