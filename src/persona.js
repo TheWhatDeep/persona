@@ -19,8 +19,10 @@
    S3: the body organ is a live Body; body actions route through the bridge,
        which derives stimuli from the diff exactly once (I6). The mind organ is
        src/mind.js (D1 rename); advanceTime settles relationships to anchors.
+   S4: deterministic selection — combatStance from mind state (+ the body's
+       missing-HP fraction) and chooseIntent over the repertoire + CoreIntents
+       (§9.1–9.2, P5). Zero AI.
    Later slices:
-     - repertoire selection / combatStance   → S4
      - the Judge                             → S5
      - the turn state machine                → S6
    `respond()` is deliberately delegated straight to the mind organ so the 174
@@ -46,6 +48,7 @@ const { makeRng, restoreRng, isSerializableRng } = require("./rng.js");
 const { Mind } = require("./mind.js");
 const { Body, capabilities } = require("./body.js");
 const { applyDiff } = require("./bridge.js");
+const { Repertoire } = require("./repertoire.js");
 
 // Keys the schema knows about at the top level (§12.3).
 const KNOWN_TOP_LEVEL = [
@@ -169,6 +172,7 @@ class Persona {
     this.sheet = deepClone(doc.sheet) || {};
     this.body = doc.body != null ? new Body(doc.body) : null;
     this.repertoire = deepClone(doc.repertoire) || [];
+    this._repertoire = new Repertoire(this.repertoire); // selection model
 
     // §6.3 / §5.2: an untrusted import may not claim trusted-model disclosure.
     if (this.trust === "untrusted-import" && this.sheet.disclosure === "trusted-model") {
@@ -292,6 +296,33 @@ class Persona {
   _commitBodyDiff(diff) {
     applyDiff(this.mind, diff); // bridge: derive + apply exactly once
     return diff;
+  }
+
+  /* ---------------- deterministic action selection (§9.1–9.2, P5) ------- */
+
+  // Combat stance from mind state; the missing-HP fraction comes from the body.
+  combatStance(opts) {
+    const o = Object.assign({}, opts);
+    if (o.missingHpFraction == null && this.body) o.missingHpFraction = 1 - this.body.hpFraction();
+    return this.mind.combatStance(o);
+  }
+
+  // Choose an intent deterministically. context: { candidates:[{id,kind,tags,
+  // yielded?,downed?}], host:{predicates,flags}, stance? }. Returns
+  // { actionId, targetIds }.
+  chooseIntent(context) {
+    context = context || {};
+    const stance = context.stance || this.combatStance(context.stanceOpts).stance;
+    return this._repertoire.chooseIntent({
+      stance,
+      self: { body: this.body, mind: this.mind },
+      candidates: context.candidates || [],
+      host: context.host || {},
+      capabilities: this.capabilities(),
+      cooldownActive: (id) => this.cooldownActive(id),
+      resources: this.body ? this.body.resources : {},
+      rng: this.rng
+    });
   }
 
   /* ---------------- runtime envelope — durations, cooldowns, disclosures (§8) */

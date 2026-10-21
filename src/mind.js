@@ -359,6 +359,7 @@
   // --- S3 relationship-map + ledger constants (spec §7.2, §7.3, R10) --------
   // A "major act" (a stimulus) resettles the per-entity ANCHOR part-way toward
   // the live delta; live values then drift back toward that anchor over time.
+  const STANCE_FLOOR = 25;             // TUNING (S4): below this, combatStance defaults to "hold"
   const ANCHOR_ACT_SHARE = 0.5;        // TUNING: fraction of an act's delta that moves the anchor
   const RELATIONSHIP_DRIFT = 0.1;      // TUNING: per-drift pull of live values toward the anchor
   const LEDGER_CAP = 12;               // R10: hard cap, no immortal class
@@ -1048,6 +1049,45 @@
       });
       urges.sort((a, b) => b.score - a.score);
       return urges;
+    }
+
+    // combatStance (spec §7.1) — {fight,flee,yield,freeze} (or "hold") from
+    // EXISTING state only, zero AI. HP is a body concern, so the missing-HP
+    // fraction is injected by the facade (opts.missingHpFraction, 0..1); absent
+    // it, the safety need stands in. Break overrides dominate, flavored by the
+    // dominant negative emotion exactly as rollEvents flavors a break. All
+    // weights are TUNING for the demo gate.
+    combatStance(opts) {
+      opts = opts || {};
+      const missingHp = clamp(opts.missingHpFraction != null ? opts.missingHpFraction : 0, 0, 1);
+      const fe = (e) => this.feltEmotion(e);
+      const urges = this.behaviorUrges();
+      const urge = (name) => { const u = urges.find(x => x.urge === name); return u ? u.score : 0; };
+      const tier = this.moralTier();
+
+      const scores = { fight: 0, flee: 0, yield: 0, freeze: 0 };
+      scores.fight = fe("anger") * 0.6 + urge("lash_out") * 0.3 +
+        (tier === "violence" ? 40 : tier === "hostility" ? 20 : 0);
+      scores.flee = fe("fear") * 0.6 + urge("withdraw") * 0.2 + missingHp * 40 +
+        Math.max(0, this.feltNeed("safety") - 40) * 0.3;
+      scores.yield = this.despairIndex() * 0.5 + this.hopelessness * 0.3;
+      scores.freeze = fe("surprise") * 0.6;
+      if (this.despairIndex() > 60) scores.fight *= 0.5;   // deep despair penalizes fight (§11)
+
+      let override = null;
+      if (this._broken) {
+        const flavor = [["anger", "fight"], ["fear", "flee"], ["sadness", "yield"]]
+          .filter(([e]) => this.emotions[e] >= 35)
+          .sort((a, b) => this.emotions[b[0]] - this.emotions[a[0]]);
+        override = flavor.length ? flavor[0][1] : "freeze";   // else shutdown -> freeze
+        scores[override] += 1000;                             // a break overrides deliberation
+      }
+
+      let stance = "hold", best = -Infinity;
+      for (const k of ["fight", "flee", "yield", "freeze"]) if (scores[k] > best) { best = scores[k]; stance = k; }
+      if (!this._broken && best < STANCE_FLOOR) stance = "hold";   // composed and nothing pressing
+      for (const k in scores) scores[k] = round1(scores[k]);
+      return { stance, scores, broken: this._broken, override };
     }
 
     // Deterministic, dice-rolled behavioral events. Returns events; the

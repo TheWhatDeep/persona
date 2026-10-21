@@ -92,11 +92,9 @@ function requireField(obj, key, path, findings, predicate, expected) {
 /* -------------------------------------------------------------------------- */
 const MAX_CONDITION_DEPTH = 6;
 
-// Leaf predicate forms the default ruleset recognizes structurally.
-const LEAF_KEYS = [
-  "actionIn", "targetHasAnyTag", "targetHasAllTags", "hostPredicate",
-  "actorHasCondition", "targetHasCondition", "flagSet", "resourceAtLeast"
-];
+// Leaf predicate forms — shared with the evaluator (src/condition.js) so the
+// validator can never admit a leaf the engine cannot evaluate.
+const { LEAF_KEYS } = require("./condition.js");
 
 function validateConditionExpr(expr, path, findings, depth) {
   depth = depth || 0;
