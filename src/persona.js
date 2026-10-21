@@ -22,11 +22,12 @@
    S4: deterministic selection — combatStance from mind state (+ the body's
        missing-HP fraction) and chooseIntent over the repertoire + CoreIntents
        (§9.1–9.2, P5). Zero AI.
-   Later slices:
-     - the Judge                             → S5
-     - the turn state machine                → S6
-   `respond()` is deliberately delegated straight to the mind organ so the 174
-   legacy tests keep passing unchanged; the state machine replaces it in S6.
+   S5: the Judge is NOT here (one judge per world) — see src/judge.js and the
+       headless src/encounter.js.
+   S6: runTurn() drives the §9.4 state machine (risk-tiered authorization,
+       two-call idempotency, intent validation, per-audience disclosure);
+       revoice() retries voice only. `respond()` remains the direct legacy
+       mind delegate (pre-S6 callers); new hosts use runTurn().
 
    I3 — semantically lossless round-trip. Two guarantees implemented here:
      1. Every organ survives serialize -> deserialize.
@@ -49,6 +50,7 @@ const { Mind } = require("./mind.js");
 const { Body, capabilities } = require("./body.js");
 const { applyDiff } = require("./bridge.js");
 const { Repertoire } = require("./repertoire.js");
+const { runTurn, revoice } = require("./turn.js");
 
 // Keys the schema knows about at the top level (§12.3).
 const KNOWN_TOP_LEVEL = [
@@ -270,7 +272,20 @@ class Persona {
     return secrets.map((s) => ({ id: s.id, locked: true }));
   }
 
-  /* ---------------- the turn (delegated in S1; state machine is S6) ------ */
+  /* ---------------- the turn (§9.4) ------------------------------------ */
+
+  // Run one conversational/action turn through the state machine. opts:
+  // { transport, host, audience, policy, fastPath, hostConfirmed, ... }. With no
+  // transport the normative null transport is used and the turn still runs (I4).
+  runTurn(input, opts) {
+    return runTurn(this, input, opts);
+  }
+  // Voice-only retry of a committed turn — re-runs no mechanics (§9.4).
+  revoice(input, committed, transport, opts) {
+    return revoice(this, input, committed, transport, opts);
+  }
+
+  // Legacy direct delegate to the mind organ (bypasses the state machine).
   async respond(playerText) {
     return this.mind.respond(playerText);
   }
